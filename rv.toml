@@ -4,5 +4,5 @@ version = "0.5.2"
 edition = "v3"
 
 [dependencies]
-"github.com/martian56/plumage" = "v0.5.4"
-"github.com/martian56/wingspan" = "v0.2.0"
+"github.com/martian56/plumage" = "v0.6.0"
+"github.com/martian56/wingspan" = "v0.3.0"

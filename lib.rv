@@ -448,7 +448,7 @@ fun _pad_into(spans: list[Span], cs: list[Span], col_w: int, align: int) {
         before = gap
     }
     if align == 2 {
-        before = gap / 2
+        before = gap div 2
     }
     if before > 0 {
         spans.push(Span.raw(_repeat(" ", before)))
