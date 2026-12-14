@@ -215,3 +215,13 @@ fun test_diff_fence_styles_added_and_removed_lines() {
     assert_true(lines[0].spans[1].style.strike)
     assert_true(lines[1].spans[1].style.bold)
 }
+
+fun test_non_ascii_inline_markup() {
+    let lines = render("héllo **wörld** `日本語のテキスト` [リンク](u) 日本語のテキスト", 60, default_theme())
+    assert_eq_str(plain(lines[0]), "héllo wörld 日本語のテキスト リンク (u) 日本語のテキスト")
+}
+
+fun test_wide_code_lines_hard_split() {
+    let lines = render("```\n你好你好你好\n```", 8, default_theme())
+    assert_eq_str(joined(lines), "|  你好你好|  你好")
+}

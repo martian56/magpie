@@ -27,7 +27,7 @@ fun parse_inline(text: str, th: MdTheme, base: Style) -> list[Span] {
     var italic = false
     var strike = false
     var i = 0
-    let n = text.length()
+    let n = text.byte_len()
     while i < n {
         let step = _marker(text, i, italic)
         if step == 1 {
@@ -49,10 +49,10 @@ fun parse_inline(text: str, th: MdTheme, base: Style) -> list[Span] {
                         run = _flush(out, run, _run_style(th, base, bold, italic, strike))
                         let close = _find(text, "`", i + 1)
                         if close < 0 {
-                            out.push(Span.styled(text.substring(i + 1, n), th.code))
+                            out.push(Span.styled(text.byte_slice(i + 1, n), th.code))
                             i = n
                         } else {
-                            out.push(Span.styled(text.substring(i + 1, close), th.code))
+                            out.push(Span.styled(text.byte_slice(i + 1, close), th.code))
                             i = close + 1
                         }
                     } else {
@@ -71,7 +71,7 @@ fun parse_inline(text: str, th: MdTheme, base: Style) -> list[Span] {
                             }
                         } else {
                             let c = decode(text, i)
-                            run = run.concat(text.substring(i, i + c.size))
+                            run = run.concat(text.byte_slice(i, i + c.size))
                             i = i + c.size
                         }
                     }
@@ -263,14 +263,14 @@ fun _split_columns(text: str, cols: int) -> list[str] {
     var piece = ""
     var piece_w = 0
     var i = 0
-    while i < text.length() {
+    while i < text.byte_len() {
         let c = decode(text, i)
         if piece_w + c.width > cols and piece != "" {
             out.push(piece)
             piece = ""
             piece_w = 0
         }
-        piece = piece.concat(text.substring(i, i + c.size))
+        piece = piece.concat(text.byte_slice(i, i + c.size))
         piece_w = piece_w + c.width
         i = i + c.size
     }
@@ -308,11 +308,11 @@ fun _flush(out: list[Span], run: str, style: Style) -> str {
 }
 
 fun _at(text: str, i: int, marker: str) -> bool {
-    let end = i + marker.length()
-    if end > text.length() {
+    let end = i + marker.byte_len()
+    if end > text.byte_len() {
         return false
     }
-    return text.substring(i, end) == marker
+    return text.byte_slice(i, end) == marker
 }
 
 // A single * toggles italic only when it hugs the word: opening with a
@@ -329,18 +329,18 @@ fun _star_toggle(text: str, i: int, italic: bool) -> bool {
         if i == 0 {
             return false
         }
-        return text.substring(i - 1, i) != " "
+        return text.byte_slice(i - 1, i) != " "
     }
-    if i + 1 >= text.length() {
+    if i + 1 >= text.byte_len() {
         return false
     }
-    let after = text.substring(i + 1, i + 2)
+    let after = text.byte_slice(i + 1, i + 2)
     return after != " " and after != "*"
 }
 
 fun _find(text: str, needle: str, from: int) -> int {
     var i = from
-    while i < text.length() {
+    while i < text.byte_len() {
         if _at(text, i, needle) {
             return i
         }
@@ -366,8 +366,8 @@ fun _parse_link(text: str, i: int) -> LinkParse {
     }
     return LinkParse(
         ok: true,
-        label: text.substring(i + 1, close),
-        url: text.substring(close + 2, end),
+        label: text.byte_slice(i + 1, close),
+        url: text.byte_slice(close + 2, end),
         next: end + 1,
     )
 }
