@@ -506,12 +506,12 @@ fun _clip_text(t: str, max: int) -> str {
     var out = ""
     var used = 0
     var i = 0
-    while i < t.length() {
+    while i < t.byte_len() {
         let c = decode(t, i)
         if used + c.width > max {
             return out
         }
-        out = out.concat(t.substring(i, i + c.size))
+        out = out.concat(t.byte_slice(i, i + c.size))
         used = used + c.width
         i = i + c.size
     }
