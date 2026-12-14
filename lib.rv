@@ -19,7 +19,7 @@ import std.string
 from "github.com/martian56/wingspan" import decode, width
 from "github.com/martian56/plumage/text" import Span, Line
 from "./theme" import MdTheme, default_theme
-from "./inline" import parse_inline, wrap_spans, _split_columns
+from "./inline" import parse_inline, wrap_spans, split_columns
 
 fun render(md: str, max: int, th: MdTheme) -> list[Line] {
     let out: list[Line] = []
@@ -555,7 +555,7 @@ fun _push_code(out: list[Line], raw: str, max: int, th: MdTheme, lang: str) {
         out.push(Line.from_spans([Span.raw("  "), Span.styled("", style)]))
         return
     }
-    let pieces = _split_columns(raw, avail)
+    let pieces = split_columns(raw, avail)
     var i = 0
     while i < pieces.len() {
         out.push(Line.from_spans([Span.raw("  "), Span.styled(pieces[i], style)]))
