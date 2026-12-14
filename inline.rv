@@ -137,7 +137,7 @@ fun wrap_spans(spans: list[Span], max: int, first: list[Span], rest: list[Span])
             }
             var p = 0
             while p < word.parts.len() {
-                let pieces = _split_columns(word.parts[p].text, avail)
+                let pieces = split_columns(word.parts[p].text, avail)
                 var q = 0
                 while q < pieces.len() {
                     let pw = width(pieces[q])
@@ -258,7 +258,7 @@ fun _spans_width(spans: list[Span]) -> int {
 }
 
 // Break text into pieces of at most `cols` display columns.
-fun _split_columns(text: str, cols: int) -> list[str] {
+fun split_columns(text: str, cols: int) -> list[str] {
     let out: list[str] = []
     var piece = ""
     var piece_w = 0
