@@ -32,7 +32,7 @@ fun render(md: str, max: int, th: MdTheme) -> list[Line] {
     var i = 0
     while i < lines.len() {
         let raw = lines[i]
-        let trimmed = raw.trim()
+        let trimmed = _trim(raw)
         if not in_fence and table.len() > 0 and not trimmed.starts_with("|") {
             table = _flush_table(out, table, max, th)
         }
@@ -166,7 +166,7 @@ fun _flush_quote(out: list[Line], quote: list[str], max: int, th: MdTheme) -> li
 
 // The language tag on a fence line ("```diff" gives "diff"), "" when bare.
 fun _fence_lang(trimmed: str) -> str {
-    return trimmed.substring(3, trimmed.length()).trim().to_lower()
+    return _trim(trimmed.substring(3, trimmed.length())).to_lower()
 }
 
 // The plain text of one rendered line, spans joined. For callers that need
@@ -208,7 +208,7 @@ fun _push_blank(out: list[Line]) {
 
 fun _push_heading(out: list[Line], trimmed: str, max: int, th: MdTheme) {
     let level = _heading_level(trimmed)
-    let content = trimmed.substring(level, trimmed.length()).trim()
+    let content = _trim(trimmed.substring(level, trimmed.length()))
     let none: list[Span] = []
     let spans: list[Span] = [Span.styled(content, th.heading)]
     let wrapped = wrap_spans(spans, max, none, none)
@@ -227,11 +227,11 @@ fun _push_bullet(out: list[Line], raw: str, max: int, th: MdTheme) {
     var marker = "• "
     if content.starts_with("[x] ") or content.starts_with("[X] ") {
         marker = "☑ "
-        content = content.substring(4, content.length()).trim()
+        content = _trim(content.substring(4, content.length()))
     } else {
         if content.starts_with("[ ] ") {
             marker = "☐ "
-            content = content.substring(4, content.length()).trim()
+            content = _trim(content.substring(4, content.length()))
         }
     }
     let first: list[Span] = [Span.raw(indent), Span.styled(marker, th.bullet)]
@@ -343,7 +343,7 @@ fun _row_cells(line: str) -> list[str] {
             i = i + 2
         } else {
             if ch == "|" {
-                out.push(cell.trim())
+                out.push(_trim(cell))
                 cell = ""
                 i = i + 1
             } else {
@@ -352,7 +352,7 @@ fun _row_cells(line: str) -> list[str] {
             }
         }
     }
-    out.push(cell.trim())
+    out.push(_trim(cell))
     return out
 }
 
@@ -522,7 +522,7 @@ fun _push_numbered(out: list[Line], raw: str, trimmed: str, max: int, th: MdThem
     let indent = _leading_spaces(raw)
     let nlen = _number_len(trimmed)
     let marker = trimmed.substring(0, nlen)
-    let content = trimmed.substring(nlen, trimmed.length()).trim()
+    let content = _trim(trimmed.substring(nlen, trimmed.length()))
     let first: list[Span] = [Span.raw(indent), Span.styled("${marker} ", th.bullet)]
     let rest: list[Span] = [Span.raw("${indent}${_repeat(" ", width(marker) + 1)}")]
     let wrapped = wrap_spans(parse_inline(content, th, th.text), max, first, rest)
@@ -608,9 +608,9 @@ fun _is_rule(trimmed: str) -> bool {
 // The item text of a "- ", "* ", or "+ " bullet line, "" when the line is
 // not a bullet.
 fun _bullet_body(raw: str) -> str {
-    let t = raw.trim()
+    let t = _trim(raw)
     if t.starts_with("- ") or t.starts_with("* ") or t.starts_with("+ ") {
-        return t.substring(2, t.length()).trim()
+        return _trim(t.substring(2, t.length()))
     }
     return ""
 }
@@ -658,4 +658,22 @@ fun _repeat(s: str, n: int) -> str {
         i = i + 1
     }
     return out
+}
+
+// Markdown strips only spaces, tabs and line breaks; other Unicode spaces
+// such as U+00A0 are content.
+fun _trim(s: str) -> str {
+    var a = 0
+    var b = s.byte_len()
+    while a < b and _is_ws(s.byte_at(a)) {
+        a = a + 1
+    }
+    while b > a and _is_ws(s.byte_at(b - 1)) {
+        b = b - 1
+    }
+    return s.byte_slice(a, b)
+}
+
+fun _is_ws(b: int) -> bool {
+    return b == 32 or (b >= 9 and b <= 13)
 }

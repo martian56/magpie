@@ -120,6 +120,11 @@ fun test_blank_lines_collapse() {
     assert_eq_str(joined(lines), "|a||b")
 }
 
+fun test_a_no_break_space_line_is_not_blank() {
+    let lines = render("a\n\u{a0}\nb", 40, default_theme())
+    assert_true(joined(lines) != "|a||b")
+}
+
 fun test_over_wide_word_splits_instead_of_overflowing() {
     let lines = render("aaaaaaaaaaaaaaaaaaaa", 10, default_theme())
     assert_eq_str(joined(lines), "|aaaaaaaaaa|aaaaaaaaaa")
