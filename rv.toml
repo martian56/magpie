@@ -1,8 +1,8 @@
 [package]
 name = "magpie"
-version = "0.12.0"
+version = "0.13.0"
 edition = "v3"
 
 [dependencies]
-"github.com/martian56/plumage" = "v0.12.0"
-"github.com/martian56/wingspan" = "v0.9.0"
+"github.com/martian56/plumage" = "v0.13.0"
+"github.com/martian56/wingspan" = "v0.10.0"

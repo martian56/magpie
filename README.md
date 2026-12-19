@@ -16,8 +16,8 @@ with), and useful anywhere a plumage app wants formatted text.
 
 ```toml
 [dependencies]
-"github.com/martian56/magpie" = "v0.12.0"
-"github.com/martian56/plumage" = "v0.12.0"
+"github.com/martian56/magpie" = "v0.13.0"
+"github.com/martian56/plumage" = "v0.13.0"
 ```
 
 plumage provides the `Line`, `Span`, and `Style` types the rendering is
